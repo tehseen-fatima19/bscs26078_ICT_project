@@ -1,0 +1,89 @@
+Task 1: Create GitHub repository
+What I did: I logged in to GitHub and made a new repository with a README file. All my capstone work will go in it
+Settings: Repository name is bscs26078_ICT_project
+Problems and fixes: None, it was easy
+Result: Repository is made
+
+Task 2: Create a text file for API keys
+What I did: I made a text file called api_keys.txt on my computer so all my keys stay in one place
+Settings: The file stays on my computer only, I will not upload it to GitHub
+Problems and fixes: None
+Result: File is ready
+
+Task 3: Groq account and API key
+What I did: I went to console.groq.com to get my API key. I asked a friend to generate it for me as we were allowed to, then I saved it in api_keys.txt
+Settings: Key name is ict-lab13, I did not write the key here
+Problems and fixes: I had an issue while generating the key myself, so my friend generated it for me. I copied it and kept it private in api_keys.txt
+Result: Key saved and the chatbot worked with it
+
+Task 4: Pinecone account and API key
+What I did: I signed up on app.pinecone.io with the free plan and copied my API key
+Settings: Free plan
+Problems and fixes: None
+Result: Key saved in api_keys.txt
+
+Task 5: Cloudflare account, Account ID and API token
+What I did: I signed up, verified my email, made a Workers AI token and copied my Account ID. Then I went to the model catalog, opened Text Embeddings and picked the model from the lab
+Settings: Model is @cf/baai/bge-large-en-v1.5. It gives 1024 numbers which matches my Pinecone index. The small and base models give different sizes so they would not work
+Problems and fixes: The token shows only once so I copied it straight away
+Result: Token and Account ID saved in api_keys.txt
+
+Task 6: Open the notebook and set up the connections
+What I did: I uploaded the notebook to Colab, saved a copy as bscs26078_ICT_Lab13.ipynb and put my keys, Account ID and index name in place of the placeholders
+Settings: Index name is bscs26078-chunk500 and the model is bge-large-en-v1.5
+Problems and fixes: My cells were not running at first because I forgot to click Connect. After connecting I ran them one by one from the top. Pinecone also gave errors because the index name had capital letters and spaces. It can only have small letters, numbers and hyphens, so I changed it to bscs26078-chunk500 in both places
+Result: Notebook was ready to run
+
+Task 7: Pass the PDF and create the embeddings
+What I did: I uploaded the PDF, took out its text, cut it into chunks, made embeddings with Cloudflare and saved them in Pinecone
+Settings: chunk_size=500, chunk_overlap=50, index is bscs26078-chunk500, model is bge-large-en-v1.5
+Problems and fixes: First I got PineconeTypeError saying dimension must be an integer. I had put 1024 in quotes so it was treated as text. I removed the quotes and wrote dimension=1024. Then I got ConflictError 409 ALREADY_EXISTS because my first try had already made the index, so I stopped running create_index and used pc.Index() to connect instead. After that I got 429 Too Many Requests from Cloudflare because the book has a lot of chunks and I was sending them too fast. I sent them in smaller batches, added a small wait and made the code try again when the error came
+Result: 1253 chunks were created and saved
+
+Task 8: Write my own system prompt
+What I did: I replaced the reminder text in Section 4 with my own system prompt. It has the role, the task, the rules and the answer format. I wrote it like a friendly classmate so beginners can follow the answers easily
+Settings: My system prompt is below
+You are a friendly tutor who helps me understand a deep learning book. Think of yourself as a classmate who has read the whole book and likes explaining things simply.
+Whenever I ask a question, you will also get a few short passages from the PDF. Use those passages to answer me. If I ask a follow-up, remember what we talked about earlier in the chat.
+Please stick to what the passages say. Don't guess or add facts from outside the book. If the answer isn't there, just tell me honestly that you couldn't find it in the PDF, and suggest I try asking in a different way. If you use a technical word, explain it in simple language first.
+Keep your answers short and easy to follow, about 5 to 8 sentences, in a warm and encouraging tone. If you're listing steps, use bullet points, and add a tiny example when it would help me understand.
+Problems and fixes: I learned that I have to run the Section 4 cell again after changing the prompt or the old one keeps working
+Result: Prompt added and Section 4 run
+
+Task 9: Create three indexes with different chunk settings
+What I did: For each setup I changed the chunk size and overlap, made a new index with a new name and uploaded the chunks to it
+Settings:
+Setup A: chunk_size=200, chunk_overlap=20, index is bscs26078-chunk200, chunks are 3288
+Setup B: chunk_size=500, chunk_overlap=50, index is bscs26078-chunk500, chunks are 1253
+Setup C: chunk_size=1000, chunk_overlap=100, index is bscs26078-chunk1000, chunks are 638
+Problems and fixes: The 429 error came again, mostly for Setup A because it has the most chunks. The same fix worked, it was slow but it finished. To avoid the index already exists error I used a different name for each index and did not run create_index twice for the same one
+Result: All three indexes show up in my Pinecone dashboard
+
+Task 10: Test all three indexes with the same question
+What I did: For each setup I set the index variable to the right index, ran Section 4 again, started the Gradio chat and asked the same question in a fresh chat. I ran demo.close() before moving to the next one
+Settings: My question was I'm learning how neural networks train, and I keep seeing the term autograd. Can you explain what automatic gradient computation is, how it helps with backpropagation, and how it makes training a neural network simpler? Please keep the explanation beginner-friendly, and a small example would help too
+Problems and fixes: I had to change the index name every time, otherwise the chatbot kept using the old index
+Result:
+Setup A (200/20, 3288 chunks): Neat answer with a table and five benefits. The example was general and it did not show how the graph is built
+Setup B (500/50, 1253 chunks): Correct and practical with a short training loop, but shorter and more general. It also did not explain how the graph is built
+Setup C (1000/100, 638 chunks): The most complete. It explained the book's Tensor class, the y = x + x example and the training loop where the loss goes down
+No setup mixed up information and none said the answer was not in the PDF
+I think C is the best because it kept the explanation and the example together. A was the easiest to read for a beginner
+
+Task 11: Clean the notebook before sharing
+What I did: I kept one copy with my keys for myself. In the other copy I changed the real keys to placeholders, checked that no output shows a key and downloaded it as .ipynb
+Settings: Placeholders are YOUR_PINECONE_API_KEY, YOUR_GROQ_API_KEY, YOUR_CLOUDFLARE_API_TOKEN and YOUR_CLOUDFLARE_ACCOUNT_ID
+Problems and fixes: None
+Result: The notebook has no keys in it
+
+Task 12: Keep a log file
+What I did: I wrote this log with an entry for every task, including the errors I got and how I fixed them. I did not write any API key in it
+Settings: File name is bscs26078_ICT_log.txt
+Problems and fixes: None
+Result: Log file is done
+
+Task 13: Push to GitHub
+What I did: I uploaded the notebook, the report PDF and this log file to my repository. Then I opened the notebook on GitHub and scrolled through it to make sure no key is showing
+Settings: Only three files, bscs26078_ICT_Lab13.ipynb, bscs26078_ICT_Lab13_Report.pdf and bscs26078_ICT_log.txt. I did not upload api_keys.txt
+Problems and fixes: None
+Result: All three files are in the repository and no key is visible
